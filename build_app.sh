@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="${0:A:h}"
-APP_DIR="${SCRIPT_DIR:h}/译镜.app"
+APP_DIR="${APP_DIR:-/Applications/译镜.app}"
 
 cd "$SCRIPT_DIR"
 swift build -c release
