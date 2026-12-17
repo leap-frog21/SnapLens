@@ -1,5 +1,7 @@
 # 译镜 (SnapLens)
 
+> Minimalist native macOS menu bar utility (Swift / AppKit / ScreenCaptureKit / Vision) for in-place click-through UI translation of English desktop apps and region-capture translation cards.
+
 极简 macOS 原生菜单栏英文软件界面翻译小工具（Swift + AppKit + ScreenCaptureKit + Apple Vision），专门解决英文桌面软件的按钮、侧边栏、设置项与悬停提示无法划词翻译、截图翻译又丢失空间对应关系的问题。
 
 ## 核心功能
@@ -34,5 +36,23 @@ open '/Applications/译镜.app'
 open '/Applications/译镜.app'
 ```
 
-- 默认输出到 `/Applications/译镜.app`（可用 `APP_DIR=/path/to/译镜.app` 自定义），并自动清理 `.build/` 缓存。
-- 本机自用时若钥匙串中有 `Apple Development` 证书会自动使用以保持升级不掉权限；对外打包分发请运行 `SIGN_MODE=adhoc APP_DIR=/tmp/译镜.app ./build_app.sh` 生成不含个人证书信息的通用签名包。
+- 默认使用无个人证书信息的本地签名（`SIGN_MODE=adhoc`）输出到 `/Applications/译镜.app`（可用 `APP_DIR=/path/to/译镜.app` 自定义），构建后自动校验 `TeamIdentifier=not set` 并清理 `.build/` 缓存。
+- 本机自用时若希望升级重编后无需重新勾选录屏权限，可使用钥匙串中的 `Apple Development` 证书签名：`SIGN_MODE=development ./build_app.sh`。
+
+## 隐私与网络说明
+
+- **图像与 OCR 100% 本地完成**：屏幕捕获通过 macOS `ScreenCaptureKit` 进行，文字识别通过本地 `Apple Vision` 完成，**不会上传任何截图或图像数据**。
+- **在线翻译仅发送纯文本片段**：优先命中本地持久化缓存与系统离线翻译（macOS 26+ 已下载英中翻译包时）；仅在离线通道不可用时，才会将 OCR 识别出的待翻译文字发往公共翻译接口兜底（`transmart.qq.com`、`m.youdao.com`、`translate.googleapis.com`、`api.mymemory.translated.net`）。
+- **使用建议**：当屏幕上包含密码、API Key、隐私凭证或涉密内容时，请勿在离线翻译未启用状态下触发在线翻译。
+
+## 卸载
+
+1. 点击菜单栏图标退出 **译镜**。
+2. 删除应用程序与本地配置/翻译缓存目录：
+
+```zsh
+rm -rf '/Applications/译镜.app'
+rm -rf ~/Library/Application\ Support/SnapLens
+```
+
+3. 如需一并收回权限，在「系统设置 → 隐私与安全性 → 录屏与系统录音」中移除 **译镜** 即可。
