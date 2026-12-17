@@ -216,6 +216,7 @@ actor TranslationService {
     // MARK: - 1. macOS 原生端侧离线神经网络翻译（若用户已在系统中下载英文->简中语言包，自动启用）
 
     private func translateWithAppleOfflineIfInstalled(_ items: [String]) async throws -> [String]? {
+        #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
             let src = Locale.Language(identifier: "en")
             let tgt = Locale.Language(identifier: "zh-Hans")
@@ -238,6 +239,7 @@ actor TranslationService {
             }
             return out
         }
+        #endif
         return nil
     }
 
